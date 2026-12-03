@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
-
+import { LogoComponent } from '../logo/logo.component';
 
 interface EnlacePanel {
   ruta: string;
@@ -10,7 +10,7 @@ interface EnlacePanel {
 
 @Component({
   selector: 'app-sidebar',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, LogoComponent],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.css'
 })
