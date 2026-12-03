@@ -4,10 +4,11 @@ import { FormsModule, NgForm } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { DesktopNoticeComponent } from '../../components/desktop-notice/desktop-notice.component';
 import { AuthService } from '../../services/auth.service';
+import { LogoComponent } from '../../components/logo/logo.component';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, RouterLink, DesktopNoticeComponent],
+  imports: [FormsModule, RouterLink, DesktopNoticeComponent, LogoComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
 })
