@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { LoginComponent } from './pages/login/login.component';
+import { shopGuard } from './guards/shop.guard';
 
 // tienda
 import { PanelLayoutComponent } from './layouts/panel-layout/panel-layout.component';
@@ -25,6 +26,7 @@ export const routes: Routes = [
   {
     path: 'panel',
     component: PanelLayoutComponent,
+    canActivate: [shopGuard],
     children: [
       { path: '', redirectTo: 'resumen', pathMatch: 'full' },
       { path: 'resumen', component: ResumenComponent, title: 'Resumen · Panel de tienda' },
