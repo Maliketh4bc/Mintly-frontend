@@ -53,8 +53,8 @@ export class InicioComponent implements OnInit {
       this.collection = items;
     });
 
-    this.cardService.getCards().subscribe(cards => {
-      this.cards = cards;
+    this.cardService.getCards(1, 6).subscribe(page => {
+      this.cards = page.data;
     });
   }
 

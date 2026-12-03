@@ -1,10 +1,12 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Observable } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { HeaderComponent } from '../../../components/header/header.component';
 import { CardItemComponent } from '../../../components/card-item/card-item.component';
 import { CardService } from '../../../services/card.service';
 import { Card } from '../../../models/card';
+
+const PAGE_SIZE = 24;
 
 @Component({
   selector: 'app-catalogo',
@@ -12,8 +14,12 @@ import { Card } from '../../../models/card';
   templateUrl: './catalogo.component.html',
   styleUrl: './catalogo.component.css'
 })
-export class CatalogoComponent implements OnInit {
+export class CatalogoComponent implements OnInit, AfterViewInit, OnDestroy {
   private cardService = inject(CardService);
+
+  @ViewChild('sentinel') sentinel!: ElementRef<HTMLElement>;
+  private observer?: IntersectionObserver;
+  private request?: Subscription;
 
   form = new FormGroup({
     busqueda: new FormControl('', { nonNullable: true }),
@@ -21,11 +27,32 @@ export class CatalogoComponent implements OnInit {
   busquedaActual = '';
 
   cards: Card[] = [];
-  loading = true;
+  page = 0;
+  total = 0;
+  loading = false;
   errorMessage = '';
 
   ngOnInit(): void {
-    this.cargar(this.cardService.getCards());
+    this.loadNextPage();
+  }
+
+  ngAfterViewInit(): void {
+    this.observer = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting) {
+        this.loadNextPage();
+      }
+    }, { rootMargin: '400px' });
+
+    this.observer.observe(this.sentinel.nativeElement);
+  }
+
+  ngOnDestroy(): void {
+    this.observer?.disconnect();
+    this.request?.unsubscribe();
+  }
+
+  hasMore(): boolean {
+    return this.page === 0 || this.cards.length < this.total;
   }
 
   buscar(): void {
@@ -37,29 +64,60 @@ export class CatalogoComponent implements OnInit {
     }
 
     this.busquedaActual = texto;
-    this.cargar(this.cardService.searchCards(texto));
+    this.restart();
   }
 
   limpiar(): void {
     this.form.reset();
     this.busquedaActual = '';
-    this.cargar(this.cardService.getCards());
+    this.restart();
   }
 
-  private cargar(peticion: Observable<Card[]>): void {
-    this.loading = true;
+  retry(): void {
     this.errorMessage = '';
+    this.loadNextPage();
+  }
 
-    peticion.subscribe({
-      next: cards => {
-        this.cards = [...cards].sort((a, b) => a.name.localeCompare(b.name));
-        this.loading = false;
-      },
-      error: () => {
-        this.errorMessage = 'No se pudo cargar el catálogo. Inténtalo de nuevo más tarde.';
-        this.cards = [];
-        this.loading = false;
-      }
-    });
+  loadNextPage(): void {
+    if (this.loading || !this.hasMore() || this.errorMessage) {
+      return;
+    }
+
+    this.loading = true;
+
+    this.request = this.cardService
+      .getCards(this.page + 1, PAGE_SIZE, this.busquedaActual || undefined)
+      .subscribe({
+        next: result => {
+          this.cards = [...this.cards, ...result.data];
+          this.page = result.page;
+          this.total = result.total;
+          this.loading = false;
+          this.recheckSentinel();
+        },
+        error: () => {
+          this.errorMessage = 'No se pudo cargar el catálogo. Comprueba que la API está arrancada.';
+          this.loading = false;
+        }
+      });
+  }
+
+  private restart(): void {
+    this.request?.unsubscribe();
+    this.cards = [];
+    this.page = 0;
+    this.total = 0;
+    this.loading = false;
+    this.errorMessage = '';
+    this.loadNextPage();
+  }
+
+  private recheckSentinel(): void {
+    if (!this.observer || !this.hasMore()) {
+      return;
+    }
+    const element = this.sentinel.nativeElement;
+    this.observer.unobserve(element);
+    this.observer.observe(element);
   }
 }
