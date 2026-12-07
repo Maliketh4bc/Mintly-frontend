@@ -38,7 +38,7 @@ export class OfertaFormComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.cardService.getCards().subscribe(cards => {
+    this.cardService.getJsonServerCards().subscribe(cards => {
       this.cards = cards;
     });
 
