@@ -2,8 +2,9 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { Shop } from '../models/shop';
-import { CardCondition, Offer } from '../models/offer';
-import { JSON_SERVER_URL } from '../api.config';
+import { CardCondition, Offer, ShopOffer, ShopOfferData } from '../models/offer';
+import { Page } from '../models/page';
+import { JSON_SERVER_URL, MINTLY_API_URL } from '../api.config';
 
 @Injectable({
   providedIn: 'root'
@@ -12,6 +13,7 @@ export class OfferService {
   private http = inject(HttpClient);
   private shopsUrl = `${JSON_SERVER_URL}/shops`;
   private apiUrl = `${JSON_SERVER_URL}/offers`;
+  private myOffersUrl = `${MINTLY_API_URL}/shops/me/offers`;
 
   getShops(): Observable<Shop[]> {
     return this.http.get<Shop[]>(this.shopsUrl);
@@ -28,11 +30,6 @@ export class OfferService {
 
   getOffers(): Observable<Offer[]> {
     return this.http.get<Offer[]>(this.apiUrl);
-  }
-
-  getOffer(id: number): Observable<Offer | undefined> {
-    const params = new HttpParams().set('id', id);
-    return this.http.get<Offer[]>(this.apiUrl, { params }).pipe(map(offers => offers[0]));
   }
 
   getOffersByShop(shopId: number): Observable<Offer[]> {
@@ -58,17 +55,26 @@ export class OfferService {
     return this.http.get<Offer[]>(this.apiUrl, { params });
   }
 
-  // crear, editar y quitar
-  createOffer(offer: Omit<Offer, 'id' | 'createdAt'>): Observable<Offer> {
-    return this.http.post<Offer>(this.apiUrl, { ...offer, createdAt: new Date().toISOString() });
+  getMyOffers(page = 1, limit = 20): Observable<Page<ShopOffer>> {
+    const params = new HttpParams().set('page', page).set('limit', limit);
+    return this.http.get<Page<ShopOffer>>(this.myOffersUrl, { params });
   }
 
-  updateOffer(offer: Offer): Observable<Offer> {
-    const { card, ...data } = offer;
-    return this.http.patch<Offer>(`${this.apiUrl}/${offer.id}`, data);
+  getMyOffer(id: number): Observable<ShopOffer | undefined> {
+    return this.getMyOffers(1, 50).pipe(
+      map(result => result.data.find(offer => offer.id === id))
+    );
   }
 
-  deleteOffer(id: number): Observable<boolean> {
-    return this.http.delete(`${this.apiUrl}/${id}`).pipe(map(() => true));
+  createMyOffer(offer: ShopOfferData): Observable<ShopOffer> {
+    return this.http.post<ShopOffer>(this.myOffersUrl, offer);
+  }
+
+  updateMyOffer(id: number, changes: Omit<ShopOfferData, 'cardId'>): Observable<ShopOffer> {
+    return this.http.patch<ShopOffer>(`${this.myOffersUrl}/${id}`, changes);
+  }
+
+  deleteMyOffer(id: number): Observable<boolean> {
+    return this.http.delete(`${this.myOffersUrl}/${id}`).pipe(map(() => true));
   }
 }

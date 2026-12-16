@@ -1,12 +1,12 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { HeaderComponent } from '../../../components/header/header.component';
 import { OfferService } from '../../../services/offer.service';
-import { ReservationService } from '../../../services/reservation.service';
-import { Offer } from '../../../models/offer';
+import { OfferCondition, ShopOffer } from '../../../models/offer';
 
-const SHOP_ID = 1;
+const PAGE_SIZE = 20;
 
 @Component({
   selector: 'app-ofertas',
@@ -14,42 +14,81 @@ const SHOP_ID = 1;
   templateUrl: './ofertas.component.html',
   styleUrl: './ofertas.component.css'
 })
-export class OfertasComponent implements OnInit {
+export class OfertasComponent implements OnInit, AfterViewInit, OnDestroy {
   private offerService = inject(OfferService);
-  private reservationService = inject(ReservationService);
 
-  offers: Offer[] = [];
-  reservedByOffer: Record<number, number> = {};
-  loading = true;
+  @ViewChild('sentinel') sentinel!: ElementRef<HTMLElement>;
+  private observer?: IntersectionObserver;
+  private request?: Subscription;
+
+  conditionLabels: Record<OfferCondition, string> = {
+    MINT: 'Mint',
+    NEAR_MINT: 'Near Mint',
+    EXCELLENT: 'Excellent',
+    GOOD: 'Good',
+    PLAYED: 'Played',
+    POOR: 'Poor'
+  };
+
+  offers: ShopOffer[] = [];
+  page = 0;
+  total = 0;
+  loading = false;
   errorMessage = '';
+  deleteError = '';
   confirmingId: number | null = null;
 
   ngOnInit(): void {
-    this.offerService.getOffersByShop(SHOP_ID).subscribe({
-      next: offers => {
-        this.offers = [...offers].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    this.loadNextPage();
+  }
+
+  ngAfterViewInit(): void {
+    this.observer = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting) {
+        this.loadNextPage();
+      }
+    }, { rootMargin: '400px' });
+
+    this.observer.observe(this.sentinel.nativeElement);
+  }
+
+  ngOnDestroy(): void {
+    this.observer?.disconnect();
+    this.request?.unsubscribe();
+  }
+
+  hasMore(): boolean {
+    return this.page === 0 || this.offers.length < this.total;
+  }
+
+  retry(): void {
+    this.errorMessage = '';
+    this.loadNextPage();
+  }
+
+  loadNextPage(): void {
+    if (this.loading || !this.hasMore() || this.errorMessage) {
+      return;
+    }
+
+    this.loading = true;
+
+    this.request = this.offerService.getMyOffers(this.page + 1, PAGE_SIZE).subscribe({
+      next: result => {
+        this.offers = [...this.offers, ...result.data];
+        this.page = result.page;
+        this.total = result.total;
         this.loading = false;
+        this.recheckSentinel();
       },
       error: () => {
-        this.errorMessage = 'No se pudieron cargar las ofertas. Revisa que la API esté arrancada.';
+        this.errorMessage = 'No se pudieron cargar las ofertas. Comprueba que la API está arrancada.';
         this.loading = false;
       }
     });
-
-    this.reservationService.getReservations().subscribe(reservations => {
-      for (const r of reservations) {
-        if (r.status === 'activa') {
-          this.reservedByOffer[r.offerId] = (this.reservedByOffer[r.offerId] ?? 0) + 1;
-        }
-      }
-    });
   }
 
-  reserved(offer: Offer): number {
-    return this.reservedByOffer[offer.id] ?? 0;
-  }
-
-  askDelete(offer: Offer): void {
+  askDelete(offer: ShopOffer): void {
     this.confirmingId = offer.id;
   }
 
@@ -57,16 +96,28 @@ export class OfertasComponent implements OnInit {
     this.confirmingId = null;
   }
 
-  confirmDelete(offer: Offer): void {
-    this.offerService.deleteOffer(offer.id).subscribe({
+  confirmDelete(offer: ShopOffer): void {
+    this.deleteError = '';
+
+    this.offerService.deleteMyOffer(offer.id).subscribe({
       next: () => {
         this.offers = this.offers.filter(o => o.id !== offer.id);
+        this.total--;
         this.confirmingId = null;
       },
       error: () => {
-        this.errorMessage = 'No se pudo quitar la oferta.';
+        this.deleteError = 'No se pudo quitar la oferta.';
         this.confirmingId = null;
       }
     });
+  }
+
+  private recheckSentinel(): void {
+    if (!this.observer || !this.hasMore()) {
+      return;
+    }
+    const element = this.sentinel.nativeElement;
+    this.observer.unobserve(element);
+    this.observer.observe(element);
   }
 }
