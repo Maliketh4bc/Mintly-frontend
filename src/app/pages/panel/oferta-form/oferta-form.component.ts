@@ -8,6 +8,7 @@ import { HeaderComponent } from '../../../components/header/header.component';
 import { OfferService } from '../../../services/offer.service';
 import { CardService } from '../../../services/card.service';
 import { OfferCondition } from '../../../models/offer';
+import { CONDITION_LABELS } from '../../../models/condition';
 import { Card } from '../../../models/card';
 
 @Component({
@@ -26,14 +27,7 @@ export class OfertaFormComponent implements OnInit {
   editId: number | undefined;
 
   conditions: OfferCondition[] = ['MINT', 'NEAR_MINT', 'EXCELLENT', 'GOOD', 'PLAYED', 'POOR'];
-  conditionLabels: Record<OfferCondition, string> = {
-    MINT: 'Mint',
-    NEAR_MINT: 'Near Mint',
-    EXCELLENT: 'Excellent',
-    GOOD: 'Good',
-    PLAYED: 'Played',
-    POOR: 'Poor'
-  };
+  conditionLabels = CONDITION_LABELS;
 
   cards: Card[] = [];
   selectedCard: Card | undefined;

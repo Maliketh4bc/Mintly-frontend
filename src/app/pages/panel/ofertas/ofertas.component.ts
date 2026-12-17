@@ -4,7 +4,8 @@ import { RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { HeaderComponent } from '../../../components/header/header.component';
 import { OfferService } from '../../../services/offer.service';
-import { OfferCondition, ShopOffer } from '../../../models/offer';
+import { ShopOffer } from '../../../models/offer';
+import { CONDITION_LABELS } from '../../../models/condition';
 
 const PAGE_SIZE = 20;
 
@@ -21,14 +22,7 @@ export class OfertasComponent implements OnInit, AfterViewInit, OnDestroy {
   private observer?: IntersectionObserver;
   private request?: Subscription;
 
-  conditionLabels: Record<OfferCondition, string> = {
-    MINT: 'Mint',
-    NEAR_MINT: 'Near Mint',
-    EXCELLENT: 'Excellent',
-    GOOD: 'Good',
-    PLAYED: 'Played',
-    POOR: 'Poor'
-  };
+  conditionLabels = CONDITION_LABELS;
 
   offers: ShopOffer[] = [];
   page = 0;
