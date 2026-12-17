@@ -9,47 +9,55 @@
 
   <dl class="mt-6 grid max-w-2xl grid-cols-[auto_1fr] gap-x-6 gap-y-3 rounded-2xl bg-mist p-6 text-sm">
     <dt class="text-ink/60">Dirección</dt>
-    <dd class="font-semibold">{{ shop.address }}, {{ shop.city }}</dd>
+    <dd class="font-semibold">{{ shop.address ?? 'Sin dirección' }}, {{ shop.city }}</dd>
 
     <dt class="text-ink/60">Horario</dt>
-    <dd class="font-semibold">{{ shop.openingHours }}</dd>
+    <dd class="font-semibold">{{ shop.openingHours ?? 'Sin indicar' }}</dd>
 
     <dt class="text-ink/60">Teléfono</dt>
-    <dd class="font-semibold">{{ shop.phone }}</dd>
+    <dd class="font-semibold">{{ shop.phone ?? 'Sin indicar' }}</dd>
 
-    <dt class="text-ink/60">Correo</dt>
-    <dd class="font-semibold">{{ shop.email }}</dd>
+    @if (shop.website) {
+      <dt class="text-ink/60">Web</dt>
+      <dd class="font-semibold">
+        <a [href]="shop.website" target="_blank" rel="noopener" class="text-mint-deep hover:underline">{{ shop.website }}</a>
+      </dd>
+    }
   </dl>
 
   <section class="mt-10">
     <h2 class="font-display text-2xl font-bold">Cartas en oferta</h2>
 
-    @if (availableOffers().length === 0) {
-      <p class="mt-4 text-sm text-ink/60">Esta tienda no tiene cartas disponibles ahora mismo.</p>
-    } @else {
-      <div class="mt-4 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
-        @for (offer of availableOffers(); track offer.id) {
-          <a [routerLink]="['/cards', offer.cardId]" class="group block">
-            @if (offer.card?.imageUrl) {
-              <img [src]="offer.card?.imageUrl" [alt]="offer.card?.name" loading="lazy"
-                class="aspect-[5/7] w-full rounded-lg object-cover shadow-sm">
-            } @else {
-              <div class="flex aspect-[5/7] w-full items-center justify-center rounded-lg bg-mist text-xs text-ink/40">
-                Sin imagen
-              </div>
-            }
-            <h3 class="mt-3 truncate font-display text-base font-bold group-hover:text-mint-deep">
-              {{ offer.card?.name }}
-            </h3>
-            <p class="mt-0.5 truncate text-xs text-ink/60">{{ offer.condition }}</p>
-            <p class="mt-1 text-sm font-bold text-mint-deep">{{ offer.price | currency:'EUR' }}</p>
-            <p class="text-xs text-ink/60">
-              {{ available(offer) }} {{ available(offer) === 1 ? 'disponible' : 'disponibles' }}
-            </p>
-          </a>
-        }
-      </div>
+    @if (page > 0 && total === 0) {
+      <p class="mt-4 text-sm text-ink/60">Esta tienda no tiene cartas en oferta ahora mismo.</p>
     }
+
+    <div class="mt-4 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
+      @for (offer of offers; track offer.id) {
+        <a [routerLink]="['/cards', offer.card.id]" class="group block" [class.opacity-50]="offer.availableStock === 0">
+          @if (offer.card.imageUrl) {
+            <img [src]="offer.card.imageUrl" [alt]="offer.card.name" loading="lazy"
+              class="aspect-[5/7] w-full rounded-lg object-cover shadow-sm">
+          } @else {
+            <div class="flex aspect-[5/7] w-full items-center justify-center rounded-lg bg-mist text-xs text-ink/40">
+              Sin imagen
+            </div>
+          }
+          <h3 class="mt-3 truncate font-display text-base font-bold group-hover:text-mint-deep">
+            {{ offer.card.name }}
+          </h3>
+          <p class="mt-0.5 truncate text-xs text-ink/60">{{ conditionLabels[offer.condition] }}</p>
+          <p class="mt-1 text-sm font-bold text-mint-deep">{{ offer.price | currency:'EUR' }}</p>
+          <p class="text-xs text-ink/60">
+            @if (offer.availableStock === 0) {
+              Reservada ahora mismo
+            } @else {
+              {{ offer.availableStock }} {{ offer.availableStock === 1 ? 'disponible' : 'disponibles' }}
+            }
+          </p>
+        </a>
+      }
+    </div>
   </section>
 } @else if (noEncontrada) {
   <section class="mt-10 rounded-2xl bg-mist p-8 text-center">
@@ -57,3 +65,16 @@
     <p class="mt-2 text-sm text-ink/60">Puede que el enlace esté mal o que la tienda ya no esté en Mintly.</p>
   </section>
 }
+
+@if (loading) {
+  <p class="mt-8 text-center text-sm text-ink/60">Cargando ofertas...</p>
+}
+
+@if (errorMessage) {
+  <div class="mt-6 flex items-center justify-between rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+    <span>{{ errorMessage }}</span>
+    <button type="button" (click)="retry()" class="font-semibold hover:underline">Reintentar</button>
+  </div>
+}
+
+<div #sentinel class="h-px"></div>

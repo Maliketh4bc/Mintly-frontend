@@ -54,22 +54,22 @@
   <section class="mt-12">
     <h2 class="font-display text-2xl font-bold">Dónde reservarla</h2>
 
-    @if (availableOffers().length === 0) {
+    @if (offers.length === 0) {
       <p class="mt-4 text-sm text-ink/60">Ahora mismo ninguna tienda de Mintly tiene esta carta disponible.</p>
     } @else {
       <ul class="mt-4 max-w-3xl divide-y divide-ink/10 rounded-xl border border-ink/10 bg-white">
-        @for (offer of availableOffers(); track offer.id) {
+        @for (offer of offers; track offer.id) {
           <li class="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
             <div>
-              <a [routerLink]="['/tiendas', offer.shopId]" class="font-semibold hover:text-mint-deep">
-                {{ offer.shop?.name ?? 'Tienda ' + offer.shopId }}
+              <a [routerLink]="['/tiendas', offer.shop.id]" class="font-semibold hover:text-mint-deep">
+                {{ offer.shop.name }}
               </a>
-              <p class="text-xs text-ink/60">{{ offer.shop?.address }} · {{ offer.condition }}</p>
+              <p class="text-xs text-ink/60">{{ offer.shop.address ?? offer.shop.city }} · {{ conditionLabels[offer.condition] }}</p>
             </div>
             <div class="text-right">
               <p class="font-bold text-mint-deep">{{ offer.price | currency: 'EUR' }}</p>
               <p class="text-xs text-ink/60">
-                {{ available(offer) }} {{ available(offer) === 1 ? 'disponible' : 'disponibles' }}
+                {{ offer.availableStock }} {{ offer.availableStock === 1 ? 'disponible' : 'disponibles' }}
               </p>
             </div>
           </li>
