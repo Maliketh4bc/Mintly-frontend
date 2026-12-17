@@ -17,7 +17,7 @@
   <div class="flex flex-col gap-2">
     <label for="search" class="text-sm font-semibold">Carta</label>
 
-    @if (selectedCard(); as card) {
+    @if (selectedCard; as card) {
       <div class="flex items-center gap-4 rounded-lg bg-mist p-3">
         <img [src]="card.imageUrl" [alt]="card.name" class="w-14 rounded">
         <div class="flex-1 text-sm">
@@ -27,18 +27,20 @@
             <p class="text-ink/60">Precio de mercado: {{ card.marketPrice | currency:'EUR' }}</p>
           }
         </div>
-        <button type="button" (click)="cardId.setValue(null)"
-          class="text-sm font-semibold text-mint-deep hover:underline">Cambiar</button>
+        @if (!editId) {
+          <button type="button" (click)="changeCard()"
+            class="text-sm font-semibold text-mint-deep hover:underline">Cambiar</button>
+        }
       </div>
     } @else {
       <input id="search" #search type="text" placeholder="Busca la carta por su nombre" autocomplete="off"
-        [value]="searchText" (input)="searchText = search.value"
+        [value]="searchText" (input)="searchCards(search.value)"
         [class.border-red-500!]="cardInvalid"
         class="rounded-lg border border-ink/15 px-4 py-3 text-sm outline-none focus:border-mint-deep">
 
-      @if (filteredCards().length > 0) {
+      @if (cards.length > 0) {
         <ul class="flex flex-col divide-y divide-ink/10 rounded-lg border border-ink/10">
-          @for (card of filteredCards(); track card.id) {
+          @for (card of cards; track card.id) {
             <li>
               <button type="button" (click)="selectCard(card)"
                 class="flex w-full items-center gap-3 px-3 py-2 text-left text-sm hover:bg-mist">
@@ -87,7 +89,7 @@
         class="rounded-lg border border-ink/15 px-4 py-3 text-sm outline-none focus:border-mint-deep">
         <option value="">Elige el estado</option>
         @for (c of conditions; track c) {
-          <option [value]="c">{{ c }}</option>
+          <option [value]="c">{{ conditionLabels[c] }}</option>
         }
       </select>
       @if (conditionInvalid) {

@@ -3,10 +3,10 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HeaderComponent } from '../../components/header/header.component';
 import { CardService } from '../../services/card.service';
-import { OfferService } from '../../services/offer.service';
-import { ReservationService } from '../../services/reservation.service';
+import { ShopService } from '../../services/shop.service';
 import { Card } from '../../models/card';
-import { Offer } from '../../models/offer';
+import { PublicOffer } from '../../models/public-offer';
+import { CONDITION_LABELS } from '../../models/condition';
 
 @Component({
   selector: 'app-card-detail',
@@ -16,15 +16,14 @@ import { Offer } from '../../models/offer';
 })
 export class CardDetailComponent implements OnInit {
   private cardService = inject(CardService);
-  private offerService = inject(OfferService);
-  private reservationService = inject(ReservationService);
+  private shopService = inject(ShopService);
 
   id = input.required<string>();
 
   card: Card | undefined;
   noEncontrada = false;
-  offers: Offer[] = [];
-  reservedByOffer: Record<number, number> = {};
+  offers: PublicOffer[] = [];
+  conditionLabels = CONDITION_LABELS;
 
   ngOnInit(): void {
     const id = Number(this.id());
@@ -39,24 +38,10 @@ export class CardDetailComponent implements OnInit {
       this.noEncontrada = card === undefined;
     });
 
-    this.offerService.getOffersByCard(id).subscribe(offers => {
-      this.offers = [...offers].sort((a, b) => a.price - b.price);
+    this.shopService.getOffers({ cardId: id }, 1, 50).subscribe(page => {
+      this.offers = page.data
+        .filter(offer => offer.availableStock > 0)
+        .sort((a, b) => a.price - b.price);
     });
-
-    this.reservationService.getReservations().subscribe(reservations => {
-      for (const r of reservations) {
-        if (r.status === 'activa') {
-          this.reservedByOffer[r.offerId] = (this.reservedByOffer[r.offerId] ?? 0) + 1;
-        }
-      }
-    });
-  }
-
-  available(offer: Offer): number {
-    return Math.max(offer.stock - (this.reservedByOffer[offer.id] ?? 0), 0);
-  }
-
-  availableOffers(): Offer[] {
-    return this.offers.filter(offer => this.available(offer) > 0);
   }
 }

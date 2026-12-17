@@ -7,3 +7,13 @@ export interface Shop {
   city: string;
   openingHours: string;
 }
+
+export interface PublicShop {
+  id: number;
+  name: string;
+  city: string;
+  address: string | null;
+  phone: string | null;
+  openingHours: string | null;
+  website: string | null;
+}
