@@ -1,11 +1,14 @@
-import { Component, OnInit, inject, input } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject, input } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { HeaderComponent } from '../../../components/header/header.component';
-import { OfferService } from '../../../services/offer.service';
-import { ReservationService } from '../../../services/reservation.service';
-import { Shop } from '../../../models/shop';
-import { Offer } from '../../../models/offer';
+import { ShopService } from '../../../services/shop.service';
+import { PublicShop } from '../../../models/shop';
+import { PublicOffer } from '../../../models/public-offer';
+import { CONDITION_LABELS } from '../../../models/condition';
+
+const PAGE_SIZE = 20;
 
 @Component({
   selector: 'app-tienda-detail',
@@ -13,48 +16,94 @@ import { Offer } from '../../../models/offer';
   templateUrl: './tienda-detail.component.html',
   styleUrl: './tienda-detail.component.css'
 })
-export class TiendaDetailComponent implements OnInit {
-  private offerService = inject(OfferService);
-  private reservationService = inject(ReservationService);
+export class TiendaDetailComponent implements OnInit, AfterViewInit, OnDestroy {
+  private shopService = inject(ShopService);
 
   id = input.required<string>();
 
-  shop: Shop | undefined;
+  @ViewChild('sentinel') sentinel!: ElementRef<HTMLElement>;
+  private observer?: IntersectionObserver;
+  private request?: Subscription;
+
+  shopId = 0;
+  shop: PublicShop | undefined;
   noEncontrada = false;
-  offers: Offer[] = [];
-  reservedByOffer: Record<number, number> = {};
+  conditionLabels = CONDITION_LABELS;
+
+  offers: PublicOffer[] = [];
+  page = 0;
+  total = 0;
+  loading = false;
+  errorMessage = '';
 
   ngOnInit(): void {
-    const id = Number(this.id());
+    this.shopId = Number(this.id());
 
-    if (isNaN(id)) {
+    if (isNaN(this.shopId)) {
       this.noEncontrada = true;
       return;
     }
 
-    this.offerService.getShop(id).subscribe(shop => {
+    this.shopService.getShop(this.shopId).subscribe(shop => {
       this.shop = shop;
       this.noEncontrada = shop === undefined;
     });
 
-    this.offerService.getOffersByShop(id).subscribe(offers => {
-      this.offers = [...offers].sort((a, b) => (a.card?.name ?? '').localeCompare(b.card?.name ?? ''));
-    });
+    this.loadNextPage();
+  }
 
-    this.reservationService.getReservations().subscribe(reservations => {
-      for (const r of reservations) {
-        if (r.status === 'activa') {
-          this.reservedByOffer[r.offerId] = (this.reservedByOffer[r.offerId] ?? 0) + 1;
-        }
+  ngAfterViewInit(): void {
+    this.observer = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting) {
+        this.loadNextPage();
+      }
+    }, { rootMargin: '400px' });
+
+    this.observer.observe(this.sentinel.nativeElement);
+  }
+
+  ngOnDestroy(): void {
+    this.observer?.disconnect();
+    this.request?.unsubscribe();
+  }
+
+  hasMore(): boolean {
+    return this.page === 0 || this.offers.length < this.total;
+  }
+
+  retry(): void {
+    this.errorMessage = '';
+    this.loadNextPage();
+  }
+
+  loadNextPage(): void {
+    if (this.noEncontrada || this.loading || !this.hasMore() || this.errorMessage) {
+      return;
+    }
+
+    this.loading = true;
+
+    this.request = this.shopService.getOffers({ shopId: this.shopId }, this.page + 1, PAGE_SIZE).subscribe({
+      next: result => {
+        this.offers = [...this.offers, ...result.data];
+        this.page = result.page;
+        this.total = result.total;
+        this.loading = false;
+        this.recheckSentinel();
+      },
+      error: () => {
+        this.errorMessage = 'No se pudieron cargar las ofertas. Comprueba que la API está arrancada.';
+        this.loading = false;
       }
     });
   }
 
-  available(offer: Offer): number {
-    return Math.max(offer.stock - (this.reservedByOffer[offer.id] ?? 0), 0);
-  }
-
-  availableOffers(): Offer[] {
-    return this.offers.filter(offer => this.available(offer) > 0);
+  private recheckSentinel(): void {
+    if (!this.observer || !this.hasMore()) {
+      return;
+    }
+    const element = this.sentinel.nativeElement;
+    this.observer.unobserve(element);
+    this.observer.observe(element);
   }
 }

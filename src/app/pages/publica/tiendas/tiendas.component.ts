@@ -1,8 +1,11 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { HeaderComponent } from '../../../components/header/header.component';
-import { OfferService } from '../../../services/offer.service';
-import { Shop } from '../../../models/shop';
+import { ShopService } from '../../../services/shop.service';
+import { PublicShop } from '../../../models/shop';
+
+const PAGE_SIZE = 12;
 
 @Component({
   selector: 'app-tiendas',
@@ -10,36 +13,75 @@ import { Shop } from '../../../models/shop';
   templateUrl: './tiendas.component.html',
   styleUrl: './tiendas.component.css'
 })
-export class TiendasComponent implements OnInit {
-  private offerService = inject(OfferService);
+export class TiendasComponent implements OnInit, AfterViewInit, OnDestroy {
+  private shopService = inject(ShopService);
 
-  shops: Shop[] = [];
-  offersByShop: Record<number, number> = {};
-  loading = true;
+  @ViewChild('sentinel') sentinel!: ElementRef<HTMLElement>;
+  private observer?: IntersectionObserver;
+  private request?: Subscription;
+
+  shops: PublicShop[] = [];
+  page = 0;
+  total = 0;
+  loading = false;
   errorMessage = '';
 
   ngOnInit(): void {
-    this.offerService.getShops().subscribe({
-      next: shops => {
-        this.shops = [...shops].sort((a, b) => a.name.localeCompare(b.name));
+    this.loadNextPage();
+  }
+
+  ngAfterViewInit(): void {
+    this.observer = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting) {
+        this.loadNextPage();
+      }
+    }, { rootMargin: '400px' });
+
+    this.observer.observe(this.sentinel.nativeElement);
+  }
+
+  ngOnDestroy(): void {
+    this.observer?.disconnect();
+    this.request?.unsubscribe();
+  }
+
+  hasMore(): boolean {
+    return this.page === 0 || this.shops.length < this.total;
+  }
+
+  retry(): void {
+    this.errorMessage = '';
+    this.loadNextPage();
+  }
+
+  loadNextPage(): void {
+    if (this.loading || !this.hasMore() || this.errorMessage) {
+      return;
+    }
+
+    this.loading = true;
+
+    this.request = this.shopService.getShops(this.page + 1, PAGE_SIZE).subscribe({
+      next: result => {
+        this.shops = [...this.shops, ...result.data];
+        this.page = result.page;
+        this.total = result.total;
         this.loading = false;
+        this.recheckSentinel();
       },
       error: () => {
-        this.errorMessage = 'No se pudieron cargar las tiendas. Inténtalo de nuevo más tarde.';
+        this.errorMessage = 'No se pudieron cargar las tiendas. Comprueba que la API está arrancada.';
         this.loading = false;
-      }
-    });
-
-    this.offerService.getOffers().subscribe(offers => {
-      for (const offer of offers) {
-        if (offer.stock > 0) {
-          this.offersByShop[offer.shopId] = (this.offersByShop[offer.shopId] ?? 0) + 1;
-        }
       }
     });
   }
 
-  offerCount(shop: Shop): number {
-    return this.offersByShop[shop.id] ?? 0;
+  private recheckSentinel(): void {
+    if (!this.observer || !this.hasMore()) {
+      return;
+    }
+    const element = this.sentinel.nativeElement;
+    this.observer.unobserve(element);
+    this.observer.observe(element);
   }
 }
