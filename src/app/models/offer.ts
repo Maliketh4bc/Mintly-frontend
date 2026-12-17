@@ -1,8 +1,9 @@
 import { Card } from './card';
 import { Shop } from './shop';
+import { Condition } from './condition';
 
 export type CardCondition = 'Mint' | 'Near Mint' | 'Excellent' | 'Good' | 'Light Played' | 'Played' | 'Poor';
-export type OfferCondition = 'MINT' | 'NEAR_MINT' | 'EXCELLENT' | 'GOOD' | 'PLAYED' | 'POOR';
+export type OfferCondition = Condition;
 
 export interface Offer {
   id: number;

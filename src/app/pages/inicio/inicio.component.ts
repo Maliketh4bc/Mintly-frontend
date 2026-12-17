@@ -6,7 +6,8 @@ import { CardItemComponent } from '../../components/card-item/card-item.componen
 import { CardService } from '../../services/card.service';
 import { CollectionService } from '../../services/collection.service';
 import { Card } from '../../models/card';
-import { CollectionCondition, CollectionItem } from '../../models/collection-item';
+import { CollectionItem } from '../../models/collection-item';
+import { CONDITION_LABELS } from '../../models/condition';
 
 interface Oferta {
   id: number;
@@ -28,14 +29,7 @@ export class InicioComponent implements OnInit {
   cards: Card[] = [];
   collection: CollectionItem[] = [];
 
-  conditionLabels: Record<CollectionCondition, string> = {
-    MINT: 'Mint',
-    NEAR_MINT: 'Near Mint',
-    EXCELLENT: 'Excellent',
-    GOOD: 'Good',
-    PLAYED: 'Played',
-    POOR: 'Poor',
-  };
+  conditionLabels = CONDITION_LABELS;
 
   ofertas: Oferta[] = [
     { id: 1, setName: 'Obsidian Flames', name: 'Sobre limitado', price: 42.9 },
@@ -49,8 +43,8 @@ export class InicioComponent implements OnInit {
   ];
 
   ngOnInit(): void {
-    this.collectionService.getCollection().subscribe(items => {
-      this.collection = items;
+    this.collectionService.getDemoCollection().subscribe(page => {
+      this.collection = page.data;
     });
 
     this.cardService.getCards(1, 6).subscribe(page => {
@@ -64,7 +58,7 @@ export class InicioComponent implements OnInit {
 
   totalValue(): number {
     return this.collection.reduce(
-      (total, item) => total + (item.card?.marketPrice ?? 0) * item.quantity,
+      (total, item) => total + (item.card.marketPrice ?? 0) * item.quantity,
       0
     );
   }
