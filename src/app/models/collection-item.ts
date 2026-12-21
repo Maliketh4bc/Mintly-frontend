@@ -1,12 +1,10 @@
 import { Card } from './card';
-
-export type CollectionCondition = 'MINT' | 'NEAR_MINT' | 'EXCELLENT' | 'GOOD' | 'PLAYED' | 'POOR';
+import { Condition } from './condition';
 
 export interface CollectionItem {
-    id: number;
-    cardId: number;
-    quantity: number;
-    condition: CollectionCondition;
-    addedAt: string;
-    card?: Card;
+  id: number;
+  quantity: number;
+  condition: Condition;
+  addedAt: string;
+  card: Card;
 }

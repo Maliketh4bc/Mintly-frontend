@@ -1,16 +1,22 @@
 import { Card } from './card';
-import { Shop } from './shop';
+import { Condition } from './condition';
 
-export type CardCondition = 'Mint' | 'Near Mint' | 'Excellent' | 'Good' | 'Light Played' | 'Played' | 'Poor';
+export type OfferCondition = Condition;
 
-export interface Offer {
+export interface ShopOffer {
   id: number;
-  shopId: number;
+  price: number;
+  condition: OfferCondition;
+  stock: number;
+  active: boolean;
+  reservedUnits: number;
+  createdAt: string;
+  updatedAt: string;
+  card: Card;
+}
+export interface ShopOfferData {
   cardId: number;
   price: number;
+  condition: OfferCondition;
   stock: number;
-  condition: CardCondition;
-  createdAt: string;
-  card?: Card;
-  shop?: Shop;
 }

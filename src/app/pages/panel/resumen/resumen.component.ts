@@ -6,8 +6,6 @@ import { Reservation } from '../../../models/reservation';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
-const SHOP_ID = 1;
-
 @Component({
   selector: 'app-resumen',
   imports: [HeaderComponent, CurrencyPipe, DatePipe, RouterLink],
@@ -37,8 +35,8 @@ export class ResumenComponent {
         .slice(0, 5);
     });
 
-    this.offerService.getOffersByShop(SHOP_ID).subscribe(offers => {
-      this.activeOffersCount = offers.filter(o => o.stock > 0).length;
+    this.offerService.getMyOffers(1, 50).subscribe(result => {
+      this.activeOffersCount = result.data.filter(o => o.stock > 0).length;
     });
   }
 }
