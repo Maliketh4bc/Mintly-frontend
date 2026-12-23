@@ -1,7 +1,7 @@
 <div class="flex items-center justify-between">
   <app-header seccion="Reservas"></app-header>
   <a routerLink="/panel/recogida"
-    class="rounded-lg bg-mint-deep px-5 py-3 text-sm font-semibold text-white hover:opacity-90">
+    class="rounded-lg bg-mint-deep px-5 py-3 text-sm font-semibold text-white shadow-card transition hover:bg-ink">
     Confirmar una recogida
   </a>
 </div>
@@ -10,8 +10,8 @@
   @for (opcion of opciones; track opcion.valor) {
     <button type="button" (click)="filtro = opcion.valor"
       [class.bg-ink]="filtro === opcion.valor" [class.text-paper]="filtro === opcion.valor"
-      [class.bg-mist]="filtro !== opcion.valor"
-      class="rounded-full px-4 py-2 text-sm font-semibold">
+      [class.bg-white]="filtro !== opcion.valor"
+      class="rounded-full px-4 py-2 text-sm font-semibold shadow-card transition hover:-translate-y-0.5">
       {{ opcion.texto }} ({{ contar(opcion.valor) }})
     </button>
   }

@@ -4,12 +4,11 @@
   ← Volver al catálogo
 </a>
 
-
 @if (card) {
   <section class="mt-6 flex flex-col gap-10 md:flex-row">
     <div class="w-full max-w-xs shrink-0">
       @if (card.imageUrl) {
-        <img [src]="card.imageUrl" [alt]="card.name" class="w-full rounded-2xl shadow-md">
+        <img [src]="card.imageUrl" [alt]="card.name" class="w-full rounded-2xl shadow-card">
       } @else {
         <div class="flex aspect-[5/7] w-full items-center justify-center rounded-2xl bg-mist text-sm text-ink/40">
           Sin imagen
@@ -18,10 +17,11 @@
     </div>
 
     <div class="flex-1">
-      <p class="text-xs font-semibold uppercase text-ink/60">{{ card.setName }}</p>
+      <p class="text-xs font-semibold uppercase tracking-wide text-ink/60">{{ card.setName }}</p>
       <h2 class="mt-1 font-display text-4xl font-bold">{{ card.name }}</h2>
-            <div class="mt-6">
-        <p class="text-xs font-semibold uppercase text-ink/60">Precio de mercado</p>
+
+      <div class="mt-6 inline-block rounded-2xl bg-linear-to-br from-mint to-mist px-6 py-4 shadow-card">
+        <p class="text-xs font-semibold uppercase tracking-wide text-ink/60">Precio de mercado</p>
         @if (card.marketPrice !== null) {
           <p class="mt-1 font-display text-3xl font-bold text-mint-deep">{{ card.marketPrice | currency: 'EUR' }}</p>
           <p class="mt-1 text-xs text-ink/60">
@@ -35,8 +35,7 @@
         }
       </div>
 
-
-      <dl class="mt-8 grid max-w-md grid-cols-2 gap-x-6 gap-y-4 rounded-2xl bg-mist p-6 text-sm">
+      <dl class="mt-8 grid max-w-md grid-cols-2 gap-x-6 gap-y-4 rounded-2xl border border-ink/10 bg-white p-6 text-sm shadow-card">
         <dt class="text-ink/60">Número</dt>
         <dd class="font-semibold">{{ card.number }}</dd>
 
@@ -51,15 +50,16 @@
       </dl>
     </div>
   </section>
+
   <section class="mt-12">
     <h2 class="font-display text-2xl font-bold">Dónde reservarla</h2>
 
     @if (offers.length === 0) {
       <p class="mt-4 text-sm text-ink/60">Ahora mismo ninguna tienda de Mintly tiene esta carta disponible.</p>
     } @else {
-      <ul class="mt-4 max-w-3xl divide-y divide-ink/10 rounded-xl border border-ink/10 bg-white">
+      <ul class="mt-4 max-w-3xl divide-y divide-ink/10 rounded-xl border border-ink/10 bg-white shadow-card">
         @for (offer of offers; track offer.id) {
-          <li class="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+          <li class="flex flex-wrap items-center justify-between gap-4 px-5 py-4 transition hover:bg-mist">
             <div>
               <a [routerLink]="['/tiendas', offer.shop.id]" class="font-semibold hover:text-mint-deep">
                 {{ offer.shop.name }}

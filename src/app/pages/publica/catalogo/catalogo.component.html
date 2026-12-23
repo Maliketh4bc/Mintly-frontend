@@ -3,12 +3,13 @@
   Busca una carta para ver su precio de mercado y en qué tiendas de Málaga puedes reservarla.
 </p>
 
-<form [formGroup]="form" (ngSubmit)="buscar()" class="mt-6 flex max-w-xl gap-2">
+<form [formGroup]="form" (ngSubmit)="buscar()"
+  class="mt-6 flex max-w-xl gap-2 rounded-full border border-ink/10 bg-white p-1.5 shadow-card focus-within:border-mint-deep">
   <input type="search" formControlName="busqueda" placeholder="Nombre de la carta, por ejemplo Charizard"
     aria-label="Buscar carta"
-    class="flex-1 rounded-lg border border-ink/20 bg-white px-4 py-3 text-sm outline-none focus:border-mint-deep">
+    class="flex-1 rounded-full bg-transparent px-4 py-2 text-sm outline-none">
   <button type="submit"
-    class="rounded-lg bg-mint-deep px-5 py-3 text-sm font-semibold text-white hover:opacity-90">
+    class="rounded-full bg-mint-deep px-5 py-2 text-sm font-semibold text-white transition hover:bg-ink">
     Buscar
   </button>
 </form>
