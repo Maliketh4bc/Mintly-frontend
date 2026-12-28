@@ -1,18 +1,18 @@
-<aside class="flex w-64 shrink-0 flex-col border-r border-ink/10 p-6">
+<aside class="flex w-64 shrink-0 flex-col border-r border-ink/10 bg-white p-6 shadow-card">
   <a routerLink="/panel" aria-label="Mintly, resumen del panel"><app-logo></app-logo></a>
-  <p class="mt-1 text-xs font-semibold uppercase text-ink/50">Panel de tienda</p>
+  <p class="mt-1 text-xs font-semibold uppercase tracking-wide text-ink/50">Panel de tienda</p>
 
   <nav class="mt-10 flex flex-col gap-1">
     @for (enlace of enlaces; track enlace.ruta) {
-      <a [routerLink]="enlace.ruta" routerLinkActive="bg-mist text-ink!"
-        class="rounded-lg px-4 py-3 text-sm font-semibold text-ink/60 hover:bg-mist hover:text-ink">
+      <a [routerLink]="enlace.ruta" routerLinkActive="bg-mist text-mint-deep! border-mint-deep!"
+        class="rounded-lg border-l-4 border-transparent px-4 py-3 text-sm font-semibold text-ink/60 transition hover:bg-mist hover:text-ink">
         {{ enlace.texto }}
       </a>
     }
   </nav>
 
   <div class="mt-auto flex flex-col gap-1 border-t border-ink/10 pt-6">
-    <a routerLink="/" class="rounded-lg px-4 py-2 text-sm text-ink/60 hover:bg-mist hover:text-ink">Ver la parte pública</a>
-    <button type="button" (click)="logout()" class="rounded-lg px-4 py-2 text-left text-sm text-ink/60 hover:bg-mist hover:text-ink">Cerrar sesión</button>
+    <a routerLink="/" class="rounded-lg px-4 py-2 text-sm text-ink/60 transition hover:bg-mist hover:text-ink">Ver la parte pública</a>
+    <button type="button" (click)="logout()" class="rounded-lg px-4 py-2 text-left text-sm text-ink/60 transition hover:bg-red-50 hover:text-red-700">Cerrar sesión</button>
   </div>
 </aside>
