@@ -8,24 +8,20 @@
 
 <div class="mt-8 flex gap-2">
   @for (opcion of opciones; track opcion.valor) {
-    <button type="button" (click)="filtro = opcion.valor"
+    <button type="button" (click)="cambiarFiltro(opcion.valor)"
       [class.bg-ink]="filtro === opcion.valor" [class.text-paper]="filtro === opcion.valor"
       [class.bg-white]="filtro !== opcion.valor"
       class="rounded-full px-4 py-2 text-sm font-semibold shadow-card transition hover:-translate-y-0.5">
-      {{ opcion.texto }} ({{ contar(opcion.valor) }})
+      {{ opcion.texto }}@if (filtro === opcion.valor && page > 0) { ({{ total }}) }
     </button>
   }
 </div>
 
-@if (errorMessage) {
-  <p class="mt-6 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{{ errorMessage }}</p>
+@if (page > 0 && total === 0) {
+  <p class="mt-6 text-sm text-ink/60">No hay reservas con este estado.</p>
 }
 
-@if (loading) {
-  <p class="mt-6 text-sm text-ink/60">Cargando reservas...</p>
-} @else if (reservasFiltradas().length === 0) {
-  <p class="mt-6 text-sm text-ink/60">No hay reservas con este estado.</p>
-} @else {
+@if (reservations.length > 0) {
   <table class="mt-6 w-full overflow-hidden rounded-xl border border-ink/10 bg-white text-left text-sm">
     <thead class="bg-mist text-ink/60">
       <tr>
@@ -38,23 +34,25 @@
       </tr>
     </thead>
     <tbody>
-      @for (r of reservasFiltradas(); track r.id) {
+      @for (r of reservations; track r.id) {
         <tr class="border-t border-ink/10">
           <td class="px-4 py-3 font-mono">{{ r.code }}</td>
           <td class="px-4 py-3">
             <div class="flex items-center gap-3">
-              <img [src]="r.cardImage" [alt]="r.cardName" class="w-8 rounded">
-              {{ r.cardName }}
+              @if (r.offer.card.imageUrl) {
+                <img [src]="r.offer.card.imageUrl" [alt]="r.offer.card.name" class="w-8 rounded">
+              }
+              {{ r.offer.card.name }}
             </div>
           </td>
-          <td class="px-4 py-3">{{ r.customerName }}</td>
-          <td class="px-4 py-3">{{ r.price | currency:'EUR' }}</td>
+          <td class="px-4 py-3">{{ r.customer.username }}</td>
+          <td class="px-4 py-3">{{ r.offer.price | currency:'EUR' }}</td>
           <td class="px-4 py-3">{{ r.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
           <td class="px-4 py-3">
             <app-status-badge [status]="r.status"></app-status-badge>
-            @if (r.status === 'activa') {
+            @if (r.status === 'ACTIVE') {
               <p class="mt-1 text-xs text-ink/60">Caduca {{ r.expiresAt | date:'dd/MM HH:mm' }}</p>
-            } @else if (r.status === 'recogida' && r.pickedUpAt) {
+            } @else if (r.status === 'PICKED_UP' && r.pickedUpAt) {
               <p class="mt-1 text-xs text-ink/60">El {{ r.pickedUpAt | date:'dd/MM HH:mm' }}</p>
             }
           </td>
@@ -63,3 +61,16 @@
     </tbody>
   </table>
 }
+
+@if (loading) {
+  <p class="mt-6 text-sm text-ink/60">Cargando reservas...</p>
+}
+
+@if (errorMessage) {
+  <p class="mt-6 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+    {{ errorMessage }}
+    <button type="button" (click)="retry()" class="ml-2 font-semibold hover:underline">Reintentar</button>
+  </p>
+}
+
+<div #sentinel class="h-px"></div>

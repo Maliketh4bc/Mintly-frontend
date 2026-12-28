@@ -1,30 +1,26 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
-import { Reservation } from '../models/reservation';
-import { JSON_SERVER_URL } from '../api.config';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { Page } from '../models/page';
+import { ReservationStatus, ShopReservation } from '../models/reservation';
+import { MINTLY_API_URL } from '../api.config';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ReservationService {
   private http = inject(HttpClient);
-  private apiUrl = `${JSON_SERVER_URL}/reservations`;
+  private reservationsUrl = `${MINTLY_API_URL}/shops/me/reservations`;
 
-  getReservations(): Observable<Reservation[]> {
-    return this.http.get<Reservation[]>(this.apiUrl);
+  getReservations(status?: ReservationStatus, page = 1, limit = 20): Observable<Page<ShopReservation>> {
+    let params = new HttpParams().set('page', page).set('limit', limit);
+    if (status) {
+      params = params.set('status', status);
+    }
+    return this.http.get<Page<ShopReservation>>(this.reservationsUrl, { params });
   }
 
-  getReservationByCode(code: string): Observable<Reservation | undefined> {
-    return this.http.get<Reservation[]>(`${this.apiUrl}?code=${code}`).pipe(
-      map(reservations => reservations[0])
-    );
-  }
-
-  confirmPickup(id: number): Observable<Reservation> {
-    return this.http.patch<Reservation>(`${this.apiUrl}/${id}`, {
-      status: 'recogida',
-      pickedUpAt: new Date().toISOString()
-    });
+  confirmPickup(code: string): Observable<ShopReservation> {
+    return this.http.post<ShopReservation>(`${this.reservationsUrl}/pickup`, { code });
   }
 }

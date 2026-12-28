@@ -2,9 +2,6 @@ const { fakerES: faker } = require('@faker-js/faker');
 
 faker.seed(2026);
 
-const HOUR = 60 * 60 * 1000;
-const now = Date.now();
-
 // cards: cartas reales de TCGdex con precio de mercado simulado
 const baseCards = [
   { externalId: 'swsh3-20', name: 'Charizard VMAX', number: '20', rarity: 'Holo Rare VMAX' },
@@ -54,43 +51,6 @@ const offers = Array.from({ length: 20 }, (_, i) => {
   };
 });
 
-// reservations: de las ofertas de la tienda 1
-const shopOffers = offers.filter(o => o.shopId === 1);
-
-const reservations = Array.from({ length: 12 }, (_, i) => {
-  const offer = faker.helpers.arrayElement(shopOffers);
-  const card = cards.find(c => c.id === offer.cardId);
-  const createdAt = faker.date.recent({ days: 6 });
-  const expiresAt = new Date(createdAt.getTime() + 48 * HOUR);
-
-  const roll = faker.number.int({ min: 1, max: 10 });
-  let status;
-  let pickedUpAt = null;
-  if (roll <= 2) {
-    status = 'cancelada';
-  } else if (roll <= 5) {
-    status = 'recogida';
-    const maxPickup = Math.min(expiresAt.getTime(), now);
-    pickedUpAt = new Date(faker.number.int({ min: createdAt.getTime(), max: maxPickup })).toISOString();
-  } else {
-    status = expiresAt.getTime() > now ? 'activa' : 'caducada';
-  }
-
-  return {
-    id: i + 1,
-    code: `MNT-${faker.string.alphanumeric({ length: 4, casing: 'upper' })}`,
-    customerName: faker.person.fullName(),
-    offerId: offer.id,
-    cardName: card.name,
-    cardImage: card.imageUrl,
-    price: offer.price,
-    createdAt: createdAt.toISOString(),
-    expiresAt: expiresAt.toISOString(),
-    status,
-    pickedUpAt,
-  };
-});
-
 // collection: cartas del usuario de demo, una fila por carta
 const collectionConditions = ['MINT', 'NEAR_MINT', 'EXCELLENT', 'GOOD', 'PLAYED', 'POOR'];
 
@@ -101,4 +61,4 @@ const collection = Array.from(cards, (card, i) => ({
   condition: faker.helpers.arrayElement(collectionConditions),
   addedAt: faker.date.recent({ days: 60 }).toISOString(),
 }));
-module.exports = () => ({ cards, shops, offers, reservations, collection });
+module.exports = () => ({ cards, shops, offers, collection });

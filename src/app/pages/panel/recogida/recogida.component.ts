@@ -1,9 +1,10 @@
 import { Component, inject } from '@angular/core';
-import { ReservationService } from '../../../services/reservation.service';
-import { Reservation } from '../../../models/reservation';
 import { CurrencyPipe, DatePipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, FormGroup, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HeaderComponent } from '../../../components/header/header.component';
+import { ReservationService } from '../../../services/reservation.service';
+import { ShopReservation } from '../../../models/reservation';
 
 @Component({
   selector: 'app-recogida',
@@ -21,37 +22,36 @@ export class RecogidaComponent {
     })
   });
 
-  reservation: Reservation | undefined;
-  searched = false;
-  successMessage = '';
+  reservation: ShopReservation | undefined;
+  saving = false;
+  errorMessage = '';
 
-  buscar(): void {
-    this.successMessage = '';
+  confirmar(form: FormGroupDirective): void {
+    this.reservation = undefined;
+    this.errorMessage = '';
     this.codeForm.markAllAsTouched();
 
-    if (this.codeForm.invalid) {
+    if (this.codeForm.invalid || this.saving) {
       return;
     }
 
     const code = this.codeForm.getRawValue().code.trim().toUpperCase();
+    this.saving = true;
 
-    this.reservationService.getReservationByCode(code).subscribe(reservation => {
-      this.reservation = reservation;
-      this.searched = true;
+    this.reservationService.confirmPickup(code).subscribe({
+      next: reservation => {
+        this.reservation = reservation;
+        this.saving = false;
+        form.resetForm();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.saving = false;
+        if (error.status === 404 || error.status === 409) {
+          this.errorMessage = error.error.message;
+        } else {
+          this.errorMessage = 'No se pudo confirmar la recogida. Comprueba que la API está arrancada.';
+        }
+      }
     });
   }
-
-  confirmar(form: FormGroupDirective): void {
-    if (!this.reservation) {
-      return;
-    }
-
-    this.reservationService.confirmPickup(this.reservation.id).subscribe(reservation => {
-      this.successMessage = `Recogida confirmada: ${reservation?.cardName} para ${reservation?.customerName}.`;
-      this.reservation = undefined;
-      this.searched = false;
-      form.resetForm();
-    });
-  }
-
 }

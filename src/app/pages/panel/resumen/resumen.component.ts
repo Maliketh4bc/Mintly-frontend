@@ -1,14 +1,15 @@
 import { Component, inject } from '@angular/core';
 import { HeaderComponent } from '../../../components/header/header.component';
+import { StatusBadgeComponent } from '../../../components/status-badge/status-badge.component';
 import { ReservationService } from '../../../services/reservation.service';
 import { OfferService } from '../../../services/offer.service';
-import { Reservation } from '../../../models/reservation';
+import { ShopReservation } from '../../../models/reservation';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-resumen',
-  imports: [HeaderComponent, CurrencyPipe, DatePipe, RouterLink],
+  imports: [HeaderComponent, StatusBadgeComponent, CurrencyPipe, DatePipe, RouterLink],
   templateUrl: './resumen.component.html',
   styleUrl: './resumen.component.css'
 })
@@ -19,20 +20,22 @@ export class ResumenComponent {
   pendingCount = 0;
   activeOffersCount = 0;
   weeklyPickupsCount = 0;
-  latestReservations: Reservation[] = [];
+  latestReservations: ShopReservation[] = [];
 
   ngOnInit(): void {
-    this.reservationService.getReservations().subscribe(reservations => {
-      this.pendingCount = reservations.filter(r => r.status === 'activa').length;
+    this.reservationService.getReservations('ACTIVE', 1, 1).subscribe(result => {
+      this.pendingCount = result.total;
+    });
 
+    this.reservationService.getReservations('PICKED_UP', 1, 50).subscribe(result => {
       const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-      this.weeklyPickupsCount = reservations.filter(r =>
-        r.status === 'recogida' && r.pickedUpAt !== null && new Date(r.pickedUpAt).getTime() >= weekAgo
+      this.weeklyPickupsCount = result.data.filter(r =>
+        r.pickedUpAt !== null && new Date(r.pickedUpAt).getTime() >= weekAgo
       ).length;
+    });
 
-      this.latestReservations = [...reservations]
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-        .slice(0, 5);
+    this.reservationService.getReservations(undefined, 1, 5).subscribe(result => {
+      this.latestReservations = result.data;
     });
 
     this.offerService.getMyOffers(1, 50).subscribe(result => {
