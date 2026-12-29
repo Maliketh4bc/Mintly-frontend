@@ -3,7 +3,7 @@ import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http'
 import { Observable, catchError, of, throwError } from 'rxjs';
 import { Card } from '../models/card';
 import { Page } from '../models/page';
-import { JSON_SERVER_URL, MINTLY_API_URL } from '../api.config';
+import { MINTLY_API_URL } from '../api.config';
 
 @Injectable({
   providedIn: 'root'
@@ -26,9 +26,5 @@ export class CardService {
         error.status === 404 ? of(undefined) : throwError(() => error)
       )
     );
-  }
-
-  getJsonServerCards(): Observable<Card[]> {
-    return this.http.get<Card[]>(`${JSON_SERVER_URL}/cards`);
   }
 }

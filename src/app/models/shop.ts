@@ -1,11 +1,12 @@
 export interface Shop {
   id: number;
   name: string;
-  email: string;
-  phone: string;
-  address: string;
+  email: string | null;
+  phone: string | null;
+  address: string | null;
   city: string;
-  openingHours: string;
+  openingHours: string | null;
+  website: string | null;
 }
 
 export interface PublicShop {

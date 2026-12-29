@@ -3,8 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { HeaderComponent } from '../../../components/header/header.component';
 import { OfferService } from '../../../services/offer.service';
 import { Shop } from '../../../models/shop';
-
-const SHOP_ID = 1;
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-datos-tienda',
@@ -30,20 +29,21 @@ export class DatosTiendaComponent implements OnInit {
     email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
   });
 
-  ngOnInit(): void {
-    this.offerService.getShop(SHOP_ID).subscribe({
+    ngOnInit(): void {
+    this.offerService.getMyShop().subscribe({
       next: shop => {
         this.loading = false;
-        if (!shop) {
-          this.errorMessage = 'No se han encontrado los datos de la tienda.';
-          return;
-        }
         this.originalShop = shop;
-        this.shopForm.reset(shop);
+        this.resetForm(shop);
+        if (this.shopForm.invalid) {
+          this.shopForm.markAllAsTouched();
+        }
       },
-      error: () => {
+      error: (error: HttpErrorResponse) => {
         this.loading = false;
-        this.errorMessage = 'No se pudieron cargar los datos. Revisa que la API esté arrancada.';
+        this.errorMessage = error.status === 404
+          ? 'Tu cuenta no tiene ninguna tienda asociada.'
+          : 'No se pudieron cargar los datos. Revisa que la API esté arrancada.';
       }
     });
   }
@@ -58,24 +58,37 @@ export class DatosTiendaComponent implements OnInit {
     }
 
     this.saving = true;
-    this.offerService.updateShop(SHOP_ID, this.shopForm.getRawValue()).subscribe({
+    this.offerService.updateMyShop(this.shopForm.getRawValue()).subscribe({
       next: shop => {
         this.saving = false;
         this.originalShop = shop;
-        this.shopForm.reset(shop);
+        this.resetForm(shop);
         this.successMessage = 'Datos guardados.';
       },
-      error: () => {
+      error: (error: HttpErrorResponse) => {
         this.saving = false;
-        this.errorMessage = 'No se pudieron guardar los datos. Revisa que la API esté arrancada.';
+        this.errorMessage = error.status === 400
+          ? 'Hay datos que no son válidos. Revísalos y vuelve a guardar.'
+          : 'No se pudieron guardar los datos. Revisa que la API esté arrancada.';
       }
     });
   }
 
   onDiscard(): void {
     if (this.originalShop) {
-      this.shopForm.reset(this.originalShop);
+      this.resetForm(this.originalShop);
     }
     this.successMessage = '';
+  }
+
+  resetForm(shop: Shop): void {
+    this.shopForm.reset({
+      name: shop.name,
+      address: shop.address ?? '',
+      city: shop.city,
+      openingHours: shop.openingHours ?? '',
+      phone: shop.phone ?? '',
+      email: shop.email ?? '',
+    });
   }
 }
