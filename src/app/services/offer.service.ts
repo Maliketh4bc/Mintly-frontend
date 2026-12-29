@@ -4,23 +4,23 @@ import { Observable, map } from 'rxjs';
 import { Shop } from '../models/shop';
 import { ShopOffer, ShopOfferData } from '../models/offer';
 import { Page } from '../models/page';
-import { JSON_SERVER_URL, MINTLY_API_URL } from '../api.config';
+import { MINTLY_API_URL } from '../api.config';
+
 
 @Injectable({
   providedIn: 'root'
 })
 export class OfferService {
   private http = inject(HttpClient);
-  private shopsUrl = `${JSON_SERVER_URL}/shops`;
+  private myShopUrl = `${MINTLY_API_URL}/shops/me`;
   private myOffersUrl = `${MINTLY_API_URL}/shops/me/offers`;
 
-  getShop(id: number): Observable<Shop | undefined> {
-    const params = new HttpParams().set('id', id);
-    return this.http.get<Shop[]>(this.shopsUrl, { params }).pipe(map(shops => shops[0]));
+  getMyShop(): Observable<Shop> {
+    return this.http.get<Shop>(this.myShopUrl);
   }
 
-  updateShop(id: number, changes: Partial<Shop>): Observable<Shop> {
-    return this.http.patch<Shop>(`${this.shopsUrl}/${id}`, changes);
+  updateMyShop(changes: Partial<Shop>): Observable<Shop> {
+    return this.http.patch<Shop>(this.myShopUrl, changes);
   }
 
   getMyOffers(page = 1, limit = 20): Observable<Page<ShopOffer>> {
