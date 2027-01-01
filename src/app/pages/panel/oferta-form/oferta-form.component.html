@@ -9,7 +9,7 @@
 }
 
 <form [formGroup]="offerForm" #form="ngForm" (ngSubmit)="onSave()" novalidate
-  class="mt-6 flex max-w-2xl flex-col gap-6 rounded-xl border border-ink/10 bg-white p-6">
+  class="mt-6 flex max-w-2xl flex-col gap-6 rounded-xl border border-ink/10 bg-white p-6 shadow-card">
 
   <!-- Carta -->
   @let cardId = offerForm.controls.cardId;
@@ -36,7 +36,7 @@
       <input id="search" #search type="text" placeholder="Busca la carta por su nombre" autocomplete="off"
         [value]="searchText" (input)="searchCards(search.value)"
         [class.border-red-500!]="cardInvalid"
-        class="rounded-lg border border-ink/15 px-4 py-3 text-sm outline-none focus:border-mint-deep">
+        class="rounded-lg border border-ink/15 px-4 py-3 text-sm outline-none transition focus:border-mint-deep focus:ring-4 focus:ring-mint/50">
 
       @if (cards.length > 0) {
         <ul class="flex flex-col divide-y divide-ink/10 rounded-lg border border-ink/10">
@@ -69,7 +69,7 @@
       <label for="price" class="text-sm font-semibold">Precio en €</label>
       <input id="price" type="number" step="0.01" formControlName="price"
         [class.border-red-500!]="priceInvalid"
-        class="rounded-lg border border-ink/15 px-4 py-3 text-sm outline-none focus:border-mint-deep">
+        class="rounded-lg border border-ink/15 px-4 py-3 text-sm outline-none transition focus:border-mint-deep focus:ring-4 focus:ring-mint/50">
       @if (priceInvalid) {
         @if (price.hasError('required')) {
           <small class="text-xs text-red-600">El precio es obligatorio.</small>
@@ -86,7 +86,7 @@
       <label for="condition" class="text-sm font-semibold">Estado</label>
       <select id="condition" formControlName="condition"
         [class.border-red-500!]="conditionInvalid"
-        class="rounded-lg border border-ink/15 px-4 py-3 text-sm outline-none focus:border-mint-deep">
+        class="rounded-lg border border-ink/15 px-4 py-3 text-sm outline-none transition focus:border-mint-deep focus:ring-4 focus:ring-mint/50">
         <option value="">Elige el estado</option>
         @for (c of conditions; track c) {
           <option [value]="c">{{ conditionLabels[c] }}</option>
@@ -104,7 +104,7 @@
       <label for="stock" class="text-sm font-semibold">Unidades</label>
       <input id="stock" type="number" step="1" formControlName="stock"
         [class.border-red-500!]="stockInvalid"
-        class="rounded-lg border border-ink/15 px-4 py-3 text-sm outline-none focus:border-mint-deep">
+        class="rounded-lg border border-ink/15 px-4 py-3 text-sm outline-none transition focus:border-mint-deep focus:ring-4 focus:ring-mint/50">
       @if (stockInvalid) {
         @if (stock.hasError('required')) {
           <small class="text-xs text-red-600">Las unidades son obligatorias.</small>
@@ -118,7 +118,7 @@
   </div>
 
   <div class="flex gap-3">
-    <button type="submit" class="rounded-lg bg-mint-deep px-5 py-3 text-sm font-semibold text-white hover:opacity-90">
+    <button type="submit" class="rounded-lg bg-mint-deep px-5 py-3 text-sm font-semibold text-white shadow-card transition hover:bg-ink">
       @if (editId) { Guardar cambios } @else { Crear oferta }
     </button>
     <a routerLink="/panel/ofertas" class="rounded-lg px-5 py-3 text-sm font-semibold text-ink/60 hover:bg-mist">

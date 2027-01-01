@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { ReservationStatus } from '../../models/reservation';
+import { RESERVATION_STATUS_LABELS, ReservationStatus } from '../../models/reservation';
 
 @Component({
   selector: 'app-status-badge',
@@ -9,4 +9,5 @@ import { ReservationStatus } from '../../models/reservation';
 })
 export class StatusBadgeComponent {
   status = input.required<ReservationStatus>();
+  labels = RESERVATION_STATUS_LABELS;
 }

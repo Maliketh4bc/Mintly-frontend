@@ -1,14 +1,14 @@
-<header class="border-b border-ink/10 bg-paper">
+<header class="sticky top-0 z-10 border-b border-ink/10 bg-paper/80 backdrop-blur">
   <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 md:px-8">
     <a routerLink="/" aria-label="Mintly, inicio"><app-logo></app-logo></a>
 
     <nav class="flex items-center gap-1 text-sm">
-      <a routerLink="/tiendas" routerLinkActive="bg-mist text-ink!"
-        class="rounded-lg px-3 py-2 font-semibold text-ink/60 hover:bg-mist hover:text-ink">Tiendas</a>
-      <a routerLink="/catalogo" routerLinkActive="bg-mist text-ink!"
-        class="rounded-lg px-3 py-2 font-semibold text-ink/60 hover:bg-mist hover:text-ink">Catálogo</a>
+      <a routerLink="/tiendas" routerLinkActive="bg-mist text-mint-deep!"
+        class="rounded-lg px-3 py-2 font-semibold text-ink/60 transition hover:bg-mist hover:text-ink">Tiendas</a>
+      <a routerLink="/catalogo" routerLinkActive="bg-mist text-mint-deep!"
+        class="rounded-lg px-3 py-2 font-semibold text-ink/60 transition hover:bg-mist hover:text-ink">Catálogo</a>
       <a routerLink="/login"
-        class="ml-2 rounded-full bg-ink px-4 py-2 font-semibold text-paper hover:bg-ink/80">Soy tienda</a>
+        class="ml-2 rounded-full bg-ink px-4 py-2 font-semibold text-paper shadow-card transition hover:bg-mint-deep">Soy tienda</a>
     </nav>
   </div>
 </header>
