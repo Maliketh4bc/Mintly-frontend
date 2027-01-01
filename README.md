@@ -6,6 +6,26 @@ Panel web de Mintly, aplicación para coleccionar cartas Pokémon. TFG de 2º DA
 
 Angular 19 con CSS, Angular Router y Tailwind CSS 4. Tipografías Inter y Space Grotesk, cargadas desde Google Fonts.
 
+## Despliegue
+
+La web está publicada en Render como sitio estático gratuito y se actualiza sola al subir cambios a `main`:
+
+- Web: https://mintly-frontend.onrender.com
+- API que usa: https://mintly-backend-4gqe.onrender.com
+
+Configuración en Render:
+
+| Campo | Valor |
+|---|---|
+| Build Command | `npm ci && npm run build` |
+| Publish Directory | `dist/mintly-frontend/browser` |
+| Variable de entorno | `NODE_VERSION=22` |
+| Rewrite | `/*` a `/index.html` |
+
+La URL de la API sale de `src/environments`: `ng serve` usa `environment.development.ts`, con la API local, y `ng build` usa `environment.ts`, con la API publicada.
+
+El backend se duerme tras 15 minutos sin peticiones. Antes de una demostración, abrir https://mintly-backend-4gqe.onrender.com/health un par de minutos antes.
+
 ## Instalación y arranque
 
 ```bash
@@ -13,7 +33,7 @@ npm install
 ng serve -o
 ```
 
-La aplicación se abre en `http://localhost:4200`. Necesita el backend (Mintly-backend) arrancado en `http://localhost:3000` cuando empiece a consumir la API.
+La aplicación se abre en `http://localhost:4200`. Necesita el backend (Mintly-backend) arrancado en `http://localhost:3000`.
 
 ## Versiones
 
